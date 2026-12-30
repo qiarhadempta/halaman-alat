@@ -16,6 +16,11 @@ function alat_slug(string $nama): string {
 
 // Pakai versi kecil (assets/img/alat/thumb/) kalau sudah dibuat dengan buat-thumb.php,
 // supaya halaman tidak memuat foto asli kamera yang berukuran besar.
+function alat_full(string $foto): string {
+    $f = 'assets/img/alat/full/' . basename($foto);
+    return file_exists(__DIR__ . '/' . $f) ? $f : $foto;
+}
+
 function alat_thumb(string $foto): string {
     $thumb = 'assets/img/alat/thumb/' . basename($foto);
     return file_exists(__DIR__ . '/' . $thumb) ? $thumb : $foto;
@@ -25,27 +30,27 @@ $kategoriAlat = [
     [
         'id' => 'curah-hujan',
         'nama' => 'Curah Hujan & Penguapan',
-        'ringkasan' => 'Instrumen pengukur jumlah curah hujan, intensitas, durasi hujan, laju penguapan air permukaan, serta tinggi dan suhu air di Taman Alat Stamet Supadio.',
+        'ringkasan' => 'Alat untuk mengukur jumlah curah hujan, lama dan tingkat kelebatan hujan, laju penguapan air, serta tinggi dan suhu air di Taman Alat Stamet Supadio.',
         'alat' => [
             [
                 'nama' => 'Penakar Hujan OBS',
-                'foto' => 'assets/img/alat/penakarobs.JPG',
-                'deskripsi' => 'Penakar hujan manual (non-recording) yang juga dikenal sebagai ombrometer untuk mengukur jumlah curah hujan selama 24 jam dalam satuan milimeter (mm).',
-                'uraian' => 'Air hujan masuk melalui corong penakar lalu terkumpul di dalam tabung penampung. Pada jam pengamatan (standar BMKG pukul 07.00 waktu setempat), air yang tertampung diukur menggunakan gelas ukur berskala. Jika volume melebihi kapasitas gelas ukur, pengukuran dilakukan bertahap hingga seluruh air terukur.',
+                'foto' => 'assets/img/alat/obsnew.JPEG',
+                'deskripsi' => 'Penakar hujan manual (ombrometer) yang dipakai untuk mengukur total curah hujan selama 24 jam dalam satuan milimeter (mm).',
+                'uraian' => 'Air hujan masuk lewat corong lalu terkumpul di dalam tabung. Setiap jam pengamatan standar BMKG (pukul 07.00 waktu setempat), air yang tertampung dituang dan diukur menggunakan <button type="button" class="komponen-link" data-komponen="gelas-ukur">gelas ukur berskala</button>. Jika airnya melebihi kapasitas gelas ukur, pengukuran dilakukan bertahap sampai semuanya terukur.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Penakar Hujan Hellman',
-                'foto' => 'assets/img/alat/Hellman.jpg',
-                'deskripsi' => 'Penakar hujan pencatat otomatis (recording) yang merekam jumlah, durasi, intensitas, serta waktu terjadinya hujan pada kertas grafik (pias).',
-                'uraian' => 'Air hujan yang masuk ke corong dialirkan ke wadah pelampung sehingga pena naik dan menggores grafik pada pias. Saat curah hujan mencapai 10 mm, air otomatis keluar melalui pipa hevel dan pena turun kembali ke angka 0, lalu mulai mencatat lagi jika hujan masih berlanjut.',
+                'foto' => 'assets/img/alat/newhellman.jpeg',
+                'deskripsi' => 'Penakar hujan otomatis yang mencatat jumlah, lama, dan waktu terjadinya hujan dalam bentuk garis grafik pada kertas pias.',
+                'uraian' => 'Air hujan masuk melalui corong ke tabung yang berisi pelampung. Saat permukaan air naik, pelampung ikut terangkat dan menggerakkan pena yang menggambar grafik pada <button type="button" class="komponen-link" data-komponen="hellman-closeup">kertas pias</button>. Begitu curah hujan mencapai 10 mm, air akan keluar otomatis lewat pipa hevel sehingga pena turun lagi ke angka 0 dan siap mencatat kembali jika hujan masih turun. Di Stamet Supadio, kertas pias Hellman diambil dan diganti setiap pagi pukul 07.00 waktu setempat.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Open Pan Evaporimeter',
-                'foto' => 'assets/img/alat/evaporimeter.JPG',
-                'deskripsi' => 'Panci penguapan berbentuk bulat (diameter 120 cm, bahan stainless steel) yang diletakkan di atas dudukan untuk mengukur laju penguapan air dalam selang waktu tertentu.',
-                'uraian' => 'Perangkat ini dilengkapi beberapa instrumen pendukung, yaitu <button type="button" class="komponen-link" data-komponen="hook-gauge">hook gauge &amp; still well</button> untuk mengukur tinggi permukaan air secara manual, sensor <button type="button" class="komponen-link" data-komponen="water-level">water level</button> ultrasonik, <button type="button" class="komponen-link" data-komponen="water-temp">termometer air</button> (apung/digital Pt100) untuk suhu air, serta <button type="button" class="komponen-link" data-komponen="cup-counter">anemometer cup counter</button> untuk kecepatan angin di sekitar panci.',
+                'foto' => 'assets/img/alat/evaporimeternew.jpeg',
+                'deskripsi' => 'Panci penguapan berbentuk bulat berdiameter 120 cm berbahan stainless steel untuk mengukur seberapa cepat air menguap dalam waktu tertentu.',
+                'uraian' => 'Panci ini dilengkapi beberapa alat pendukung, yaitu <button type="button" class="komponen-link" data-komponen="hook-gauge">hook gauge &amp; still well</button> untuk mengecek tinggi permukaan air secara manual, sensor <button type="button" class="komponen-link" data-komponen="water-level">water level</button> otomatis, <button type="button" class="komponen-link" data-komponen="water-temp">termometer air</button> untuk memantau suhu air, serta <button type="button" class="komponen-link" data-komponen="cup-counter">anemometer cup counter</button> untuk mengukur angin di sekitar panci.',
                 'di_stamet' => '',
             ],
         ],
@@ -53,41 +58,48 @@ $kategoriAlat = [
     [
         'id' => 'suhu-tekanan',
         'nama' => 'Suhu, Kelembaban & Tekanan',
-        'ringkasan' => 'Peralatan untuk memantau suhu udara harian (minimum/maksimum), tingkat kelembaban udara, serta tekanan atmosfer di permukaan stasiun.',
+        'ringkasan' => 'Peralatan untuk memantau suhu udara harian (terendah dan tertinggi), tingkat kelembaban udara, serta tekanan udara di permukaan stasiun.',
         'alat' => [
             [
                 'nama' => 'Sangkar Meteorologi',
-                'foto' => 'assets/img/alat/sangkarmeteo.JPG',
-                'deskripsi' => 'Bangunan pelindung instrumen pengukur suhu dan kelembaban udara agar terhindar dari radiasi matahari langsung dan hujan, namun sirkulasi udara tetap bebas.',
-                'uraian' => 'Dindingnya dirancang berkisi-kisi ganda (double-louvred), beratap dua lapis berventilasi, lantai berselang-seling, serta dicat putih non-higroskopis untuk mengurangi panas radiasi. Di dalamnya diletakkan termometer konvensional (maksimum, minimum, bola kering, bola basah) maupun sensor digital.',
+                'foto' => 'assets/img/alat/newsangkarmeteo.JPEG',
+                'deskripsi' => 'Bangunan kecil berbentuk kotak berventilasi untuk melindungi alat pengukur suhu dan kelembaban dari sinar matahari langsung dan hujan, tanpa menghambat aliran udara.',
+                'uraian' => 'Dindingnya dibuat berkisi ganda dengan atap dua lapis serta dicat putih agar tidak menyerap panas berlebih. Di dalam sangkar ini ditempatkan termometer konvensional (maksimum, minimum, bola kering, bola basah), thermohygrograph, maupun sensor digital.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Termometer Bola Kering & Bola Basah',
-                'foto' => 'assets/img/alat/Termometer BB & BK.jpg',
-                'deskripsi' => 'Pasangan termometer air raksa di dalam sangkar meteorologi untuk mengukur suhu udara aktual dan menentukan tingkat kelembaban udara.',
-                'uraian' => 'Termometer bola kering dibiarkan terbuka mengukur suhu udara langsung, sedangkan bola sensor termometer bola basah dibungkus kain/sumbu yang selalu basah sehingga suhunya turun akibat penguapan. Selisih pembacaan keduanya digunakan untuk menghitung kelembaban relatif (%RH).',
+                'foto' => 'assets/img/alat/termobbbk.jpeg',
+                'deskripsi' => 'Sepasang termometer air raksa di dalam sangkar meteorologi untuk mengetahui suhu udara saat itu dan menghitung kelembaban udara.',
+                'uraian' => 'Termometer bola kering dibiarkan terbuka untuk mengukur suhu udara langsung. Sementara itu, ujung sensor termometer bola basah dibungkus kain lembap sehingga suhunya turun karena penguapan. Selisih angka antara keduanya dipakai untuk menghitung kelembaban relatif (%RH).',
+                'di_stamet' => '',
+            ],
+            [
+                'nama' => 'Thermohygrograph',
+                'foto' => 'assets/img/alat/thermo.jpeg',
+                'deskripsi' => 'Alat pencatat otomatis yang merekam perubahan suhu dan kelembaban udara secara bersamaan dalam bentuk grafik pada kertas pias.',
+                'uraian' => 'Alat ini diletakkan di dalam sangkar meteorologi dan menggunakan sensor bimetal untuk suhu serta rambut atau elemen khusus untuk kelembaban. Perubahan suhu dan kelembaban menggerakkan dua pena terpisah yang menggambar garis grafik pada silinder pias berputar. Di Stamet Supadio, kertas pias thermohygrograph diambil dan diganti setiap hari Senin.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Sensor Suhu & Kelembaban',
-                'foto' => 'assets/img/alat/sensor suhu.JPG',
-                'deskripsi' => 'Termometer dan higrometer digital (seperti sensor TempRH HMP155) untuk mengukur suhu dan kelembaban udara secara otomatis.',
-                'uraian' => 'Pengukuran suhu memanfaatkan elemen Pt100 dan kelembaban menggunakan sensor HUMICAP. Perubahan kondisi udara diubah menjadi sinyal listrik, diproses menjadi data suhu (°C) dan kelembaban relatif (%RH), lalu dikirim ke data logger atau sistem AWS.',
+                'foto' => 'assets/img/alat/vaisala.jpeg',
+                'deskripsi' => 'Sensor digital otomatis (menggunakan <button type="button" class="komponen-link" data-komponen="vaisala-probe">probe Vaisala</button>) untuk mengukur suhu dan kelembaban udara secara terus menerus.',
+                'uraian' => 'Sensor ini terhubung langsung ke sistem pengamatan otomatis (AWS) sehingga data suhu (°C) dan kelembaban relatif (%RH) dapat dikirim dan dipantau secara langsung tanpa perlu pembacaan manual.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Barometer',
-                'foto' => 'assets/img/alat/barometer.jpeg',
-                'deskripsi' => 'Alat pengukur tekanan udara konvensional berbentuk tabung berisi air raksa yang merupakan salah satu instrumen pengamatan tekanan paling awal.',
-                'uraian' => 'Tekanan atmosfer menekan permukaan air raksa sehingga kolom cairan di dalam tabung naik atau turun. Pembacaan dilakukan dengan melihat nilai tekanan pada skala tabung lalu dikoreksi terhadap suhu udara di sekitar alat.',
+                'foto' => 'assets/img/alat/newbarometer.jpeg',
+                'deskripsi' => 'Alat pengukur tekanan udara konvensional berbentuk tabung berisi air raksa.',
+                'uraian' => 'Tekanan udara luar menekan permukaan air raksa sehingga tinggi cairan di dalam tabung naik atau turun. Pengamat membaca nilainya pada skala tabung lalu menyesuaikannya dengan suhu udara di sekitar alat.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Barograf',
-                'foto' => 'assets/img/alat/barograph.jpeg',
-                'deskripsi' => 'Alat pencatat otomatis perubahan tekanan udara terhadap waktu dalam bentuk grafik pada kertas pias.',
-                'uraian' => 'Menggunakan kapsul aneroid yang mengembang atau mengempis saat tekanan udara berubah. Gerakan mekanis kapsul diteruskan melalui tuas ke pena pencatat yang menggores kertas grafik pada drum berputar.',
+                'foto' => 'assets/img/alat/barographnew.jpeg',
+                'deskripsi' => 'Alat yang mencatat perubahan tekanan udara terhadap waktu secara otomatis dalam bentuk grafik pada kertas pias.',
+                'uraian' => 'Di dalamnya terdapat kapsul logam kedap udara (aneroid) yang mengembang atau mengempis saat tekanan udara berubah. Gerakan ini diteruskan lewat tuas ke pena pencatat yang menggores kertas grafik pada silinder berputar. Di Stamet Supadio, kertas pias barograf diambil dan diganti setiap pagi pukul 08.00 waktu setempat.',
                 'di_stamet' => '',
             ],
         ],
@@ -95,13 +107,13 @@ $kategoriAlat = [
     [
         'id' => 'angin',
         'nama' => 'Angin (Arah & Kecepatan)',
-        'ringkasan' => 'Instrumen pengukur arah datangnya angin dan kecepatan tiupan angin secara manual maupun digital real-time untuk mendukung cuaca dan penerbangan.',
+        'ringkasan' => 'Alat untuk mengetahui dari mana arah angin bertiup serta seberapa kencang kecepatannya, baik secara manual maupun otomatis untuk cuaca dan penerbangan.',
         'alat' => [
             [
                 'nama' => 'Anemometer',
-                'foto' => 'assets/img/alat/anemometer.jpg',
-                'deskripsi' => 'Alat pengukur arah dan kecepatan angin secara manual maupun otomatis untuk mendukung pengamatan cuaca permukaan dan penerbangan.',
-                'uraian' => 'Bekerja berdasarkan putaran cawan (cup) atau sensor ultrasonik akibat dorongan angin. Variasi anemometer yang tersedia meliputi <button type="button" class="komponen-link" data-komponen="cup-counter">Anemometer Cup Counter</button>, <button type="button" class="komponen-link" data-komponen="anemometer-05">Anemometer 0,5 m</button>, <button type="button" class="komponen-link" data-komponen="anemometer-1">Anemometer 1 m</button> di dekat panci penguapan, serta <button type="button" class="komponen-link" data-komponen="anemometer-awos">Anemometer AWOS</button> untuk kebutuhan bandara.',
+                'foto' => 'assets/img/alat/anemometernew.jpeg',
+                'deskripsi' => 'Alat pengukur arah dan kecepatan angin secara manual maupun otomatis guna mendukung pengamatan cuaca dan keselamatan penerbangan.',
+                'uraian' => 'Kecepatan angin diukur dari putaran cawan (cup) atau sensor ultrasonik saat tertiup angin. Beberapa jenis anemometer yang ada meliputi <button type="button" class="komponen-link" data-komponen="cup-counter">Anemometer Cup Counter</button>, <button type="button" class="komponen-link" data-komponen="anemometer-05">Anemometer 0,5 m</button>, <button type="button" class="komponen-link" data-komponen="anemometer-1">Anemometer 1 m</button> di dekat panci penguapan, serta <button type="button" class="komponen-link" data-komponen="anemometer-awos">Anemometer AWOS</button> untuk kebutuhan bandara.',
                 'di_stamet' => '',
             ],
         ],
@@ -109,20 +121,20 @@ $kategoriAlat = [
     [
         'id' => 'radiasi',
         'nama' => 'Radiasi & Penyinaran Matahari',
-        'ringkasan' => 'Alat untuk mencatat lama penyinaran matahari dalam satu hari serta mengukur intensitas radiasi matahari global yang mencapai permukaan bumi.',
+        'ringkasan' => 'Peralatan untuk mencatat berapa lama matahari bersinar dalam sehari serta mengukur kuatnya radiasi matahari yang sampai ke permukaan bumi.',
         'alat' => [
             [
                 'nama' => 'Campbell Stokes',
-                'foto' => 'assets/img/alat/campbellstokes.JPG',
-                'deskripsi' => 'Alat pengukur lama penyinaran matahari harian berupa bola kaca pejal yang memfokuskan cahaya matahari ke kertas pias.',
-                'uraian' => 'Bola kaca bertindak sebagai lensa yang membakar jejak pada pias seiring pergerakan matahari dari timur ke barat; jika tertutup awan, jejak akan terputus. Jenis pias disesuaikan dengan posisi matahari: lengkung panjang (15 Okt–29 Feb), lurus (1 Mar–11 Apr & 3 Sep–14 Okt), dan lengkung pendek (12 Apr–2 Sep).',
+                'foto' => 'assets/img/alat/campbellstokesnew.JPEG',
+                'deskripsi' => 'Alat pencatat lama penyinaran matahari harian yang memakai bola kaca pejal untuk memfokuskan cahaya matahari ke kertas pias.',
+                'uraian' => 'Bola kaca bekerja seperti kaca pembesar yang membakar jejak garis pada kertas pias seiring gerak matahari dari timur ke barat. Jika matahari tertutup awan, jejak bakarnya akan terputus. Jenis pias yang dipasang mengikuti posisi matahari: <button type="button" class="komponen-link" data-komponen="pias-panjang">lengkung panjang</button> (15 Okt sampai 29 Feb), <button type="button" class="komponen-link" data-komponen="pias-lurus">lurus</button> (1 Mar sampai 11 Apr dan 3 Sep sampai 14 Okt), serta <button type="button" class="komponen-link" data-komponen="pias-pendek">lengkung pendek</button> (12 Apr sampai 2 Sep).',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'Pyranometer (Kipp & Zonen)',
-                'foto' => 'assets/img/alat/pyranometer.JPG',
-                'deskripsi' => 'Sensor pengukur intensitas radiasi matahari global yang mencapai permukaan bumi dalam satuan W/m².',
-                'uraian' => 'Terdiri dari elemen sensor termal (thermopile) di bawah kubah kaca transparan yang menangkap panas dari radiasi matahari. Perubahan suhu tersebut diubah menjadi sinyal tegangan listrik yang kemudian dicatat oleh data logger sebagai nilai intensitas radiasi.',
+                'nama' => 'Pyranometer',
+                'foto' => 'assets/img/alat/pyranometernew.jpeg',
+                'deskripsi' => 'Sensor pengukur kekuatan radiasi matahari yang mencapai permukaan bumi dalam satuan W/m².',
+                'uraian' => 'Sensor termal (thermopile) di bawah kubah kaca bening menangkap panas dari sinar matahari. Perubahan panas tersebut diubah menjadi sinyal listrik lalu disimpan oleh data logger sebagai nilai intensitas radiasi.',
                 'di_stamet' => '',
             ],
         ],
@@ -130,20 +142,20 @@ $kategoriAlat = [
     [
         'id' => 'udara-atas',
         'nama' => 'Pengamatan Udara Atas',
-        'ringkasan' => 'Peralatan untuk mengamati profil cuaca vertikal (suhu, kelembaban, tekanan, arah dan kecepatan angin) hingga lapisan atmosfer atas.',
+        'ringkasan' => 'Peralatan untuk mengetahui kondisi cuaca ke arah atas (suhu, kelembaban, tekanan, serta arah dan kecepatan angin) hingga lapisan atmosfer atas.',
         'alat' => [
             [
-                'nama' => 'Radiosonde (RAOB)',
+                'nama' => 'Radiosonde',
                 'foto' => 'assets/img/alat/balonrason.jpeg',
-                'deskripsi' => 'Perangkat pemancar cuaca udara atas yang diterbangkan menggunakan balon berisi gas ringan untuk mengirim data profil atmosfer secara real-time.',
-                'uraian' => 'Rutin diluncurkan dua kali sehari pada 00 UTC dan 12 UTC. Saat balon naik, sensor mengukur tekanan, suhu, kelembaban, serta arah dan kecepatan angin vertikal lalu mentransmisikannya ke stasiun penerima hingga balon pecah di ketinggian tertentu.',
+                'deskripsi' => 'Alat pemancar cuaca yang diterbangkan menggunakan balon berisi gas ringan untuk mengirim data lapisan udara atas secara langsung.',
+                'uraian' => 'Selain balon, perangkat ini terdiri dari <button type="button" class="komponen-link" data-komponen="rason-unwinder">unwinder</button> dan <button type="button" class="komponen-link" data-komponen="rason-transmitter">transmitter</button>. Balon rutin dilepaskan dua kali sehari pada 00 UTC dan 12 UTC. Selama bergerak naik, sensor mengukur tekanan, suhu, kelembaban, serta arah dan kecepatan angin di tiap ketinggian lalu mengirimkannya ke stasiun penerima sampai balon pecah di udara.',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'Theodolite / Pibal',
-                'foto' => 'assets/img/alat/theodolite.JPG',
-                'deskripsi' => 'Instrumen optik untuk metode pengamatan Pilot Balon (Pibal) guna mengukur arah dan kecepatan angin di berbagai lapisan ketinggian udara.',
-                'uraian' => 'Balon lateks berisi gas helium/hidrogen dilepaskan dengan laju naik tetap (malam hari ditambah lampu kecil). Pengamat membidik balon setiap menit menggunakan teropong theodolite untuk mencatat sudut azimuth (horizontal) dan elevasi (vertikal), lalu mengolahnya menjadi sandi PILOT (PPAA/PPBB).',
+                'nama' => 'Pilot Balloon',
+                'foto' => 'assets/img/alat/teodolitbaru.JPEG',
+                'deskripsi' => 'Alat optik untuk pengamatan Pilot Balon (Pibal) guna mengetahui arah dan kecepatan angin di berbagai ketinggian udara.',
+                'uraian' => 'Sebuah <button type="button" class="komponen-link" data-komponen="balon-pibal">balon lateks</button> berisi gas hidrogen dilepaskan agar naik dengan kecepatan tetap (saat malam hari diberi tambahan lampu kecil). Pengamat membidik balon setiap menit memakai teropong theodolite untuk mencatat sudut arah mendatar (azimuth) dan sudut kemiringan (elevasi), lalu mengolahnya menjadi sandi PILOT (PPAA/PPBB).',
                 'di_stamet' => '',
             ],
         ],
@@ -151,48 +163,48 @@ $kategoriAlat = [
     [
         'id' => 'otomatis',
         'nama' => 'Sistem Otomatis (AWS & AWOS)',
-        'ringkasan' => 'Stasiun pengamatan otomatis terpadu untuk pemantauan cuaca permukaan dan dukungan operasional penerbangan Bandara Internasional Supadio.',
+        'ringkasan' => 'Stasiun pengamatan otomatis terpadu untuk memantau cuaca permukaan dan mendukung operasional penerbangan di Bandara Internasional Supadio.',
         'alat' => [
             [
                 'nama' => 'Automatic Weather Station (AWS)',
-                'foto' => 'assets/img/alat/aws.JPG',
-                'deskripsi' => 'Stasiun pengamatan cuaca otomatis terpadu yang mengukur dan merekam berbagai parameter meteorologi permukaan secara kontinu tanpa pencatatan manual.',
-                'uraian' => 'Terdiri dari beberapa sensor elektronik (suhu, kelembaban, tekanan, arah & kecepatan angin, curah hujan, dan radiasi matahari) yang terhubung ke data logger. Data dikirim otomatis melalui jaringan komunikasi (GSM/satelit/LAN) ke server BMKG secara real-time.',
+                'foto' => 'assets/img/alat/awsnew.JPEG',
+                'deskripsi' => 'Stasiun pengamatan cuaca otomatis yang mengukur dan menyimpan berbagai unsur cuaca permukaan terus menerus tanpa pencatatan manual.',
+                'uraian' => 'Di dalamnya terpasang sejumlah sensor elektronik untuk suhu, kelembaban, tekanan, arah dan kecepatan angin, curah hujan, serta radiasi matahari. Semua sensor terhubung ke data logger yang mengirim data otomatis ke server BMKG lewat jaringan komunikasi.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Automatic Rain Gauge (ARG)',
                 'foto' => 'assets/img/alat/arg.jpg',
-                'deskripsi' => 'Stasiun pengukur curah hujan otomatis berdiri sendiri yang bekerja dengan prinsip ember jungkir dan terhubung ke jaringan pengiriman data.',
-                'uraian' => 'Air hujan masuk melalui corong ke mekanisme <button type="button" class="komponen-link" data-komponen="tipping-bucket">tipping bucket</button>. Setiap kali bucket mencapai volume tertentu (misal 0,2 mm), bucket berjungkir dan memicu pulsa listrik melalui reed switch untuk dibaca data logger dan dikirim otomatis.',
+                'deskripsi' => 'Alat pengukur curah hujan otomatis yang berdiri sendiri dengan prinsip ember jungkir dan langsung mengirim data ke sistem.',
+                'uraian' => 'Air hujan masuk melalui corong ke bagian <button type="button" class="komponen-link" data-komponen="tipping-bucket">tipping bucket</button>. Setiap kali wadah kecilnya terisi penuh sesuai kapasitas (misalnya 0,2 mm), ember akan berjungkir dan mengirim sinyal hitungan ke data logger secara otomatis.',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'AWOS Bandara (Met Garden)',
+                'nama' => 'Automated Weather Observing System (AWOS)',
                 'foto' => 'assets/img/alat/AWOS Bandara.jpeg',
-                'deskripsi' => 'Automated Weather Observing System (AWOS) adalah sistem pengamatan cuaca otomatis khusus penerbangan di area Meteorological Garden dan sekitar landasan pacu.',
-                'uraian' => 'Mengumpulkan data krusial penerbangan secara kontinu—angin, suhu, kelembaban, tekanan (QNH/QFE), curah hujan, jarak pandang, tinggi dasar awan, dan deteksi petir—untuk ditampilkan langsung di ruang pengamat cuaca dan menara ATC.',
+                'deskripsi' => 'Automated Weather Observing System (AWOS) adalah sistem pengamatan cuaca otomatis khusus penerbangan di sekitar landasan pacu bandara.',
+                'uraian' => 'Sistem ini mengumpulkan data penting untuk penerbangan secara terus menerus, meliputi angin, suhu, kelembaban, tekanan udara (QNH/QFE), curah hujan, jarak pandang, tinggi dasar awan, dan deteksi petir. Di Stamet Supadio terdapat 3 sistem AWOS yang beroperasi, yaitu AWOS 15, AWOS 33, dan AWOS Met Garden, yang datanya ditampilkan langsung di ruang pengamat cuaca dan menara ATC.',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'Ceilometer AWOS',
+                'nama' => 'Ceilometer',
                 'foto' => 'assets/img/alat/Ceilometer AWOS.jpeg',
-                'deskripsi' => 'Alat pengukur ketinggian dasar awan (cloud base height) dan tutupan awan secara otomatis sebagai bagian dari sistem AWOS.',
-                'uraian' => 'Bekerja dengan prinsip LIDAR (Light Detection and Ranging) dengan menembakkan pulsa laser vertikal ke atas. Selang waktu antara pancaran dan pantulan sinar dari partikel awan dihitung untuk menentukan tinggi dasar awan dalam kaki (feet) atau meter.',
+                'deskripsi' => 'Alat pengukur tinggi dasar awan dan tutupan awan secara otomatis yang tergabung dalam sistem AWOS.',
+                'uraian' => 'Bekerja menggunakan sinar laser (prinsip LIDAR) yang ditembakkan lurus ke atas. Waktu tempuh sinar dari alat hingga memantul kembali dari awan dihitung untuk menentukan ketinggian dasar awan dalam satuan kaki (feet) atau meter.',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'RVR (Runway Visual Range)',
+                'nama' => 'Runway Visual Range (RVR)',
                 'foto' => 'assets/img/alat/RVR AWOS.jpg',
-                'deskripsi' => 'Sistem pengukur jarak pandang mendatar di sepanjang landasan pacu (runway) untuk mendukung penerbangan saat kabut, asap, atau hujan lebat.',
-                'uraian' => 'Menggunakan sensor forward scatter meter atau transmissometer di tepi landasan untuk mengukur hamburan/pelemahan cahaya di udara. Nilai tersebut diolah bersama intensitas lampu landasan untuk mengetahui seberapa jauh pilot dapat melihat landasan pacu.',
+                'deskripsi' => 'Alat pengukur jarak pandang mendatar di sepanjang landasan pacu untuk membantu penerbangan saat kabut, asap, atau hujan lebat.',
+                'uraian' => 'Sensor di tepi landasan membaca seberapa besar cahaya terhambur atau berkurang di udara. Nilai ini lalu digabungkan dengan tingkat terang lampu landasan untuk memperkirakan seberapa jauh pilot dapat melihat landasan pacu.',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'Lightning Detector (LD AWOS)',
-                'foto' => 'assets/img/alat/LD AWOS.jpg',
-                'deskripsi' => 'Alat pendeteksi aktivitas petir (awan-ke-tanah maupun antar-awan) secara otomatis dan real-time di sekitar area bandara.',
-                'uraian' => 'Sensor menangkap gelombang elektromagnetik dan perubahan medan listrik akibat sambaran petir. Sistem mengolah sinyal tersebut untuk memetakan arah, jarak, serta intensitas petir guna memberikan peringatan dini bagi keselamatan kru darat dan penerbangan.',
+                'nama' => 'Lightning Detector',
+                'foto' => 'assets/img/alat/ld.jpeg',
+                'deskripsi' => 'Alat pendeteksi aktivitas petir otomatis yang memantau dan memperkirakan jarak serta intensitas petir di sekitar area bandara.',
+                'uraian' => 'Data sambaran petir yang terdeteksi diolah secara real-time untuk memperkirakan jarak dan seberapa kuat aktivitas petir di sekitar bandara, sehingga dapat membantu menjaga keselamatan petugas darat dan penerbangan.',
                 'di_stamet' => '',
             ],
         ],
@@ -200,27 +212,27 @@ $kategoriAlat = [
     [
         'id' => 'kualitas-udara',
         'nama' => 'Kualitas Udara',
-        'ringkasan' => 'Peralatan pemantau kimia air hujan serta konsentrasi partikulat debu dan polutan udara di sekitar Stasiun Meteorologi Supadio.',
+        'ringkasan' => 'Peralatan untuk memantau kandungan kimia air hujan serta jumlah partikel debu dan polutan udara di sekitar Stasiun Meteorologi Supadio.',
         'alat' => [
             [
-                'nama' => 'ARWS (Automatic Rain Water Sampler)',
-                'foto' => 'assets/img/alat/ARWS.JPG',
-                'deskripsi' => 'Alat pengambil sampel air hujan otomatis untuk memantau kualitas kimia air hujan, seperti tingkat keasaman (pH) dan kandungan ion polutan.',
-                'uraian' => 'Dilengkapi sensor hujan yang menggerakkan tutup mekanis. Saat kering, tutup melindungi wadah air hujan dari debu kering; begitu hujan turun mengenai sensor, tutup otomatis bergeser agar corong menampung sampel air hujan murni untuk diuji di laboratorium.',
+                'nama' => 'Automatic Rain Water Sampler (ARWS)',
+                'foto' => 'assets/img/alat/arwsnew.jpeg',
+                'deskripsi' => 'Alat pengambil sampel air hujan otomatis untuk menguji kualitas kimia air hujan, seperti tingkat keasaman (pH) dan kandungan polutan.',
+                'uraian' => 'Tutup alat bergerak otomatis menggunakan sensor hujan. Saat cuaca kering, tutup menutup wadah agar tidak kemasukan debu. Begitu hujan turun mengenai sensor, tutup langsung bergeser terbuka supaya corong menampung air hujan murni. Di Stamet Supadio, sampel air hujan ini diambil setiap hari Senin untuk diuji di laboratorium.',
                 'di_stamet' => '',
             ],
             [
-                'nama' => 'HVAS (High Volume Air Sampler)',
-                'foto' => 'assets/img/alat/HVAS.JPG',
-                'deskripsi' => 'Alat pemantau kualitas udara untuk mengukur konsentrasi partikulat debu tersuspensi total (TSP) di udara ambien.',
-                'uraian' => 'Udara lingkungan dihisap dalam volume besar menggunakan pompa/blower melewati kertas filter khusus selama periode tertentu (umumnya 24 jam). Konsentrasi debu (µg/m³) dihitung dari selisih berat filter sebelum dan sesudah pengukuran dibagi total volume udara.',
+                'nama' => 'High Volume Air Sampler (HVAS)',
+                'foto' => 'assets/img/alat/hvasnew.jpeg',
+                'deskripsi' => 'Alat pemantau kualitas udara untuk mengukur banyaknya partikel debu halus dan debu total yang melayang di udara.',
+                'uraian' => 'Udara di sekitar alat dihisap dalam jumlah besar menggunakan pompa melewati kertas filter khusus selama periode tertentu (umumnya 24 jam). Konsentrasi debu (µg/m³) didapat dari selisih berat filter sebelum dan sesudah penyedotan dibagi total volume udara. Di Stamet Supadio, sampel filter udara diambil setiap 5 hari sekali untuk kemudian dikirim dan diuji di laboratorium.',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Sensor PM2.5',
-                'foto' => 'assets/img/alat/pm25.jpg',
-                'deskripsi' => 'Instrumen otomatis untuk memantau konsentrasi partikulat debu halus berukuran ≤ 2,5 mikrometer di udara secara kontinu dan real-time.',
-                'uraian' => 'Udara disedot melewati pemisah ukuran (cyclone/impactor) agar hanya partikel halus ≤ 2,5 mikron yang masuk ke ruang ukur. Sensor memakai metode hamburan sinar laser atau atenuasi sinar beta untuk menghitung kepadatan partikel menjadi data konsentrasi (µg/m³).',
+                'foto' => 'assets/img/alat/pm25.jpeg',
+                'deskripsi' => 'Alat otomatis untuk memantau kadar partikel debu halus berukuran ≤ 2,5 mikrometer di udara secara terus menerus.',
+                'uraian' => 'Alat ini mencatat konsentrasi partikel debu sangat halus yang terukur di udara sekitar stasiun dalam satuan µg/m³ sebagai bagian dari pemantauan kualitas udara.',
                 'di_stamet' => '',
             ],
         ],
@@ -228,20 +240,20 @@ $kategoriAlat = [
     [
         'id' => 'radar-cuaca',
         'nama' => 'Radar Cuaca',
-        'ringkasan' => 'Sistem penginderaan jauh untuk memantau posisi, pergerakan, dan intensitas awan hujan di wilayah Kalimantan Barat secara real-time.',
+        'ringkasan' => 'Sistem pengamatan jarak jauh untuk memantau posisi, arah gerak, dan tingkat kelebatan awan hujan di wilayah Kalimantan Barat secara langsung.',
         'alat' => [
             [
                 'nama' => 'Radar Cuaca Pontianak',
                 'foto' => 'assets/img/alat/Radar PONT.jpeg',
-                'deskripsi' => 'Sistem penginderaan jauh (remote sensing) berkubah (radome) yang memantau posisi, pergerakan, dan intensitas awan hujan di Kalimantan Barat secara real-time.',
-                'uraian' => 'Antena di dalam kubah berputar dan memancarkan pulsa gelombang mikro ke atmosfer. Pantulan (echo) dari butiran hujan diolah untuk menentukan jarak awan serta tingkat kelebatan hujan (satuan dBZ) dan potensi awan konvektif/badai (Cumulonimbus).',
+                'deskripsi' => 'Sistem pemantau jarak jauh berkubah (radome) yang melihat posisi, pergerakan, dan kelebatan awan hujan di Kalimantan Barat secara real-time.',
+                'uraian' => 'Antena di dalam kubah berputar sambil memancarkan gelombang mikro ke udara. Pantulan gelombang dari butiran air hujan diolah untuk mengetahui jarak awan, tingkat kelebatan hujan (satuan dBZ), serta potensi awan badai (Cumulonimbus).',
                 'di_stamet' => '',
             ],
             [
                 'nama' => 'Citra & MEWS Radar',
                 'foto' => 'assets/img/alat/citra radar.JPG',
-                'deskripsi' => 'Visualisasi pengolahan data radar cuaca serta sistem pendukung peringatan dini meteorologi (Meteorological Early Warning System/MEWS).',
-                'uraian' => 'Data mentah radar diolah komputer menjadi citra berwarna—biru/hijau untuk hujan ringan, kuning/oranye untuk sedang hingga lebat, dan merah/ungu untuk sangat lebat atau potensi cuaca ekstrem—guna membantu prakirawan menerbitkan peringatan dini.',
+                'deskripsi' => 'Tampilan hasil olahan data radar cuaca serta sistem pendukung peringatan dini cuaca (Meteorological Early Warning System/MEWS).',
+                'uraian' => 'Data mentah radar diolah komputer menjadi peta berwarna agar mudah dibaca. Warna biru atau hijau menunjukkan hujan ringan, kuning atau oranye berarti sedang sampai lebat, sedangkan merah atau ungu menandakan hujan sangat lebat hingga potensi cuaca ekstrem.',
                 'di_stamet' => '',
             ],
         ],
@@ -467,7 +479,17 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
   }
   .alat-kartu:hover, .alat-kartu:focus-visible { border-color: var(--blue); }
   .alat-kartu:hover h3, .alat-kartu:focus-visible h3 { color: var(--blue); }
-  .alat-kartu-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e2e8f0; display: block; }
+
+  /* === GRID: Tetap 4:3 seragam, tapi foto UTUH (tidak kepotong) === */
+  .alat-kartu-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #eef1f6;
+    padding: 0.65rem;
+    display: block;
+  }
+
   .alat-kartu-body { padding: .7rem .85rem .85rem; display: flex; flex-direction: column; gap: .2rem; }
   .alat-kartu-body h3 { margin: 0; font-size: .96rem; font-weight: 600; line-height: 1.35; color: var(--navy); }
   .alat-kartu-kat { font-size: .8rem; color: var(--muted); }
@@ -492,7 +514,7 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     text-transform: uppercase; margin-bottom: .4rem;
   }
   .alat-kategori-header h1 { margin: 0 0 .65rem; font-size: clamp(1.6rem, 3vw, 2.25rem); color: var(--navy); }
-  .alat-kategori-header p { margin: 0; font-size: 1rem; line-height: 1.65; color: var(--muted); max-width: 720px; }
+  .alat-kategori-header p { margin: 0; font-size: 1rem; line-height: 1.65; color: var(--muted); text-align: justify; }
 
   .alat-list { display: flex; flex-direction: column; gap: 1.75rem; }
 
@@ -506,22 +528,33 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     border-color: var(--blue);
     box-shadow: 0 0 0 4px rgba(20,84,223,.18), 0 12px 28px rgba(7,29,73,.12);
   }
+  /* Kolom foto dikunci 320px agar semua teks rata kiri lurus */
   @media (min-width: 820px) { .alat-detail-card { grid-template-columns: 320px 1fr; } }
 
-  .alat-detail-media { position: relative; background: #e2e8f0; min-height: 200px; }
-  .alat-detail-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  @media (min-width: 820px) {
-    .alat-detail-media { min-height: 0; }
-    .alat-detail-media img { position: absolute; inset: 0; }
+  .alat-detail-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: #eef1f6;
+  }
+  .alat-detail-media img {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
   }
 
   .alat-detail-body { padding: 1.5rem 3.5rem 1.65rem 1.75rem; display: flex; flex-direction: column; justify-content: center; }
   .alat-detail-body h2 { margin: 0 0 .55rem; font-size: 1.45rem; color: var(--navy); }
-  .alat-desc { margin: 0; line-height: 1.6; color: var(--ink); font-size: .96rem; font-weight: 500; }
-  .alat-uraian { margin: .85rem 0 0; line-height: 1.7; color: var(--muted); font-size: .94rem; }
+  .alat-desc { margin: 0; line-height: 1.6; color: var(--ink); font-size: .96rem; font-weight: 500; text-align: justify; }
+  .alat-uraian { margin: .85rem 0 0; line-height: 1.7; color: var(--muted); font-size: .94rem; text-align: justify; }
   .alat-stamet-box {
     margin-top: 1.1rem; background: #f8fafc; border: 1px solid var(--line);
-    border-radius: 6px; padding: .85rem 1rem; font-size: .91rem; line-height: 1.65; color: var(--ink);
+    border-radius: 6px; padding: .85rem 1rem; font-size: .91rem; line-height: 1.65; color: var(--ink); text-align: justify;
   }
   .alat-stamet-box strong { color: var(--navy); }
 
@@ -573,10 +606,11 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
   }
   .komponen-popup img {
     width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
+    height: auto;
+    max-height: 55vh;
+    object-fit: contain;
     display: block;
-    background: #e2e8f0;
+    background: #eef1f6;
   }
   .komponen-popup-body {
     padding: 0.9rem 1.1rem 1.1rem;
@@ -663,12 +697,12 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
           </button>
 
           <div class="alat-detail-media">
-            <img src="<?= e(alat_thumb($item['foto'])) ?>" alt="<?= e($item['nama']) ?>" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
+            <img src="<?= e(alat_full($item['foto'])) ?>" alt="<?= e($item['nama']) ?>" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
           </div>
 
           <div class="alat-detail-body">
             <h2><?= e($item['nama']) ?></h2>
-            <p class="alat-desc"><?= e($item['deskripsi']) ?></p>
+            <p class="alat-desc"><?= $item['deskripsi'] ?></p>
 
             <?php if (!empty($item['uraian'])): ?>
               <p class="alat-uraian"><?= $item['uraian'] ?></p>
@@ -728,45 +762,90 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
 
     // Pop-up kecil komponen
     const dataKomponen = {
+      'gelas-ukur': {
+        nama: 'Gelas Ukur Penakar Hujan OBS',
+        foto: <?= json_encode(alat_full('assets/img/alat/gelasukur.jpeg')) ?>,
+        ket: 'Gelas ukur berskala milimeter (mm) yang dipakai untuk mengukur volume air hujan yang tertampung di dalam tabung penakar OBS setiap pukul 07.00 waktu setempat.'
+      },
+      'hellman-closeup': {
+        nama: 'Kertas Pias & Bagian Dalam Hellman',
+        foto: <?= json_encode(alat_full('assets/img/alat/hellman-closeup.jpg')) ?>,
+        ket: 'Tampilan dekat bagian dalam penakar hujan Hellman yang berisi pena pencatat, silinder kertas pias, serta mekanisme pelampung dan pipa hevel.'
+      },
+      'vaisala-probe': {
+        nama: 'Probe Vaisala HMP155',
+        foto: <?= json_encode(alat_full('assets/img/alat/probenew.jpg')) ?>,
+        ket: 'Tampilan sensor inti (probe) Vaisala HMP155 untuk suhu dan kelembaban udara sebelum dimasukkan ke dalam pelindung radiasi (radiation shield) di tiang AWS.'
+      },
+      'pias-panjang': {
+        nama: 'Pias Lengkung Panjang',
+        foto: <?= json_encode(alat_full('assets/img/alat/lengkungpjg.jpeg')) ?>,
+        ket: 'Kertas pias Campbell Stokes berbentuk lengkung panjang yang digunakan pada periode 15 Oktober hingga 29 Februari.'
+      },
+      'pias-lurus': {
+        nama: 'Pias Lurus',
+        foto: <?= json_encode(alat_full('assets/img/alat/lurus.jpeg')) ?>,
+        ket: 'Kertas pias Campbell Stokes berbentuk lurus yang digunakan pada periode 1 Maret hingga 11 April dan 3 September hingga 14 Oktober.'
+      },
+      'pias-pendek': {
+        nama: 'Pias Lengkung Pendek',
+        foto: <?= json_encode(alat_full('assets/img/alat/lengkungpdk.jpeg')) ?>,
+        ket: 'Kertas pias Campbell Stokes berbentuk lengkung pendek yang digunakan pada periode 12 April hingga 2 September.'
+      },
+      'rason-unwinder': {
+        nama: 'Unwinder Radiosonde',
+        foto: <?= json_encode(alat_full('assets/img/alat/unwinder.jpeg')) ?>,
+        ket: 'Alat pengulur tali yang menjaga jarak aman antara balon dan perangkat pemancar radiosonde saat mulai diterbangkan.'
+      },
+      'rason-transmitter': {
+        nama: 'Transmitter Radiosonde',
+        foto: <?= json_encode(alat_full('assets/img/alat/rason-transmitter.jpg')) ?>,
+        ket: 'Unit sensor sekaligus pemancar radio yang mengukur tekanan, suhu, kelembaban, dan angin lalu mengirimkan datanya ke stasiun penerima di darat.'
+      },
       'hook-gauge': {
         nama: 'Hook Gauge & Still Well',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/hook gauge.JPG')) ?>,
-        ket: 'Alat berbentuk kail berskala yang dipasang di atas bejana penenang (still well) untuk mengukur perubahan tinggi permukaan air secara manual (1 putaran mikrometer = 1 mm).'
+        foto: <?= json_encode(alat_full('assets/img/alat/hook gauge.JPG')) ?>,
+        ket: 'Alat berbentuk kail berskala yang dipasang di atas tabung penenang (still well) untuk mengukur perubahan tinggi permukaan air secara manual (1 putaran mikrometer = 1 mm).'
       },
       'water-level': {
         nama: 'Sensor Water Level',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/water level, water temp.JPG')) ?>,
+        foto: <?= json_encode(alat_full('assets/img/alat/water level, water temp.JPG')) ?>,
         ket: 'Sensor ultrasonik otomatis yang memancarkan gelombang ke permukaan air untuk memantau perubahan tinggi muka air di dalam panci penguapan.'
       },
       'water-temp': {
         nama: 'Termometer Air (Water Temp)',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/water level, water temp.JPG')) ?>,
-        ket: 'Mengukur suhu permukaan air panci penguapan menggunakan elemen Pt100 (digital) atau termometer apung konvensional.'
+        foto: <?= json_encode(alat_full('assets/img/alat/water level, water temp.JPG')) ?>,
+        ket: 'Mengukur suhu permukaan air panci penguapan secara digital maupun menggunakan termometer apung konvensional.'
       },
       'tipping-bucket': {
         nama: 'Tipping Bucket',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/tippingbucket.JPG')) ?>,
-        ket: 'Mekanisme ember jungkir di dalam ARG yang berjungkir tiap kapasitas tertentu (umumnya 0,2 mm) dan memicu pulsa listrik ke data logger.'
+        foto: <?= json_encode(alat_full('assets/img/alat/tippingbucket.JPG')) ?>,
+        ket: 'Mekanisme ember jungkir di dalam ARG yang berjungkir tiap kapasitas tertentu (umumnya 0,2 mm) lalu mengirim sinyal hitungan ke data logger.'
       },
       'cup-counter': {
         nama: 'Anemometer (Cup Counter)',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/anemometer.jpg')) ?>,
+        foto: <?= json_encode(alat_full('assets/img/alat/anemometer.jpg')) ?>,
         ket: 'Mengukur kecepatan angin berdasarkan jumlah putaran tiga cawan (cup) dalam selang waktu tertentu, baik secara mekanis maupun digital (m/s).'
       },
       'anemometer-05': {
         nama: 'Anemometer 0,5 m',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/anemometer 0.5 m.jpg')) ?>,
+        foto: <?= json_encode(alat_full('assets/img/alat/anemometer 0.5 m.jpg')) ?>,
         ket: 'Dipasang pada ketinggian 0,5 meter di atas permukaan tanah untuk mengukur pergerakan angin dekat permukaan.'
       },
       'anemometer-1': {
         nama: 'Anemometer 1 m',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/anemometer 1 m.JPG')) ?>,
+        foto: <?= json_encode(alat_full('assets/img/alat/anemometer 1 m.JPG')) ?>,
         ket: 'Dipasang pada ketinggian 1 meter di atas permukaan tanah untuk kebutuhan mikrometeorologi dan pendukung perhitungan penguapan.'
       },
       'anemometer-awos': {
         nama: 'Anemometer AWOS',
-        foto: <?= json_encode(alat_thumb('assets/img/alat/anemometer awos.JPG')) ?>,
-        ket: 'Sensor arah dan kecepatan angin otomatis yang terintegrasi dengan sistem AWOS di area landasan pacu untuk mendukung keselamatan penerbangan.'
+        foto: <?= json_encode(alat_full('assets/img/alat/anemometer awos.JPG')) ?>,
+        ket: 'Sensor arah dan kecepatan angin otomatis yang terhubung dengan sistem AWOS di area landasan pacu untuk mendukung keselamatan penerbangan.'
+      },
+      'balon-pibal': {
+        nama: 'Balon Lateks (Pibal)',
+        foto: <?= json_encode(alat_full('assets/img/alat/balonpibal.jpg')) ?>,
+        ket: 'Balon berbahan karet lateks yang diisi gas hidrogen agar naik dengan kecepatan tetap. Saat malam hari biasanya diberi lampu kecil supaya posisi balon tetap terlihat jelas melalui teropong theodolite.'
       }
     };
 
@@ -876,8 +955,8 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
           <a class="alat-kartu reveal"
              href="alat.php?kategori=<?= e($a['kategori_id']) ?>#<?= e(alat_slug($a['nama'])) ?>"
              data-kategori="<?= e($a['kategori_id']) ?>"
-             data-cari="<?= e(strtolower($a['nama'] . ' ' . $a['kategori_nama'])) ?>">
-            <img class="alat-kartu-img" src="<?= e(alat_thumb($a['foto'])) ?>" alt="<?= e($a['nama']) ?>"<?= $n < 8 ? '' : ' loading="lazy"' ?> decoding="async" onerror="this.style.visibility='hidden'">
+             data-cari="<?= e(strtolower($a['nama'] . ' ' . $a['kategori_nama'] . ' ' . html_entity_decode(strip_tags($a['deskripsi'] . ' ' . $a['uraian']), ENT_QUOTES, 'UTF-8'))) ?>">
+            <img class="alat-kartu-img" src="<?= e(alat_full($a['foto'])) ?>" alt="<?= e($a['nama']) ?>"<?= $n < 8 ? '' : ' loading="lazy"' ?> decoding="async" onerror="this.style.visibility='hidden'">
             <div class="alat-kartu-body">
               <h3><?= e($a['nama']) ?></h3>
               <span class="alat-kartu-kat"><?= e($a['kategori_nama']) ?></span>
