@@ -592,6 +592,7 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     pointer-events: auto;
   }
   .komponen-popup {
+    position: relative; /* <-- tambahan supaya tombol share menempel di pojok pop-up */
     background: #fff;
     border-radius: 12px;
     width: 100%;
@@ -625,6 +626,31 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     font-size: 0.9rem;
     line-height: 1.55;
     color: var(--muted);
+  }
+
+  /* <-- tambahan CSS tombol share di dalam pop-up --> */
+  .komponen-share {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(7, 29, 73, 0.12);
+    transition: all 0.2s ease;
+  }
+  .komponen-share:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: #eef4ff;
   }
 
   .alat-share {
@@ -720,10 +746,18 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
   </main>
 
   <div id="alatToast" class="alat-toast" role="status" aria-live="polite">Link berhasil disalin</div>
-
-  <!-- Pop-up kecil komponen -->
+<!-- Pop-up kecil komponen -->
   <div id="komponenBackdrop" class="komponen-backdrop" aria-hidden="true">
     <div class="komponen-popup" role="dialog" aria-modal="true" aria-labelledby="komponenJudul">
+      <button type="button" id="komponenShare" class="komponen-share" title="Salin link komponen" aria-label="Salin link komponen">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+      </button>
       <img id="komponenFoto" src="" alt="">
       <div class="komponen-popup-body">
         <h3 id="komponenJudul"></h3>
@@ -853,29 +887,11 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
     const kpFoto = document.getElementById('komponenFoto');
     const kpJudul = document.getElementById('komponenJudul');
     const kpKet = document.getElementById('komponenKet');
-
-    document.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('.komponen-link');
-      if (btn) {
-        const info = dataKomponen[btn.dataset.komponen];
-        if (!info) return;
-        kpFoto.src = info.foto;
-        kpFoto.alt = info.nama;
-        kpJudul.textContent = info.nama;
-        kpKet.textContent = info.ket;
-        backdrop.classList.add('show');
-        backdrop.setAttribute('aria-hidden', 'false');
-        return;
-      }
-
-      if (backdrop.classList.contains('show')) {
-        backdrop.classList.remove('show');
-        backdrop.setAttribute('aria-hidden', 'true');
-      }
-    });
+    const kpShare = document.getElementById('komponenShare');
 
     const toast = document.getElementById('alatToast');
     let toastTimer = null;
+    let activeKomponenKey = null;
 
     function showToast(message) {
       toast.textContent = message;
@@ -884,27 +900,101 @@ if (isset($_GET['kategori']) && $_GET['kategori'] !== '') {
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
+    async function salinLink(url, nama) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const temp = document.createElement('input');
+          temp.value = url;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          temp.remove();
+        }
+        showToast(`Link "${nama}" berhasil disalin`);
+      } catch (err) {
+        prompt(`Salin link untuk ${nama}:`, url);
+      }
+    }
+
+    function bukaKomponen(key) {
+      const info = dataKomponen[key];
+      if (!info) return;
+      activeKomponenKey = key;
+      kpFoto.src = info.foto;
+      kpFoto.alt = info.nama;
+      kpJudul.textContent = info.nama;
+      kpKet.textContent = info.ket;
+      kpShare.title = `Salin link ${info.nama}`;
+      kpShare.setAttribute('aria-label', `Salin link ${info.nama}`);
+      backdrop.classList.add('show');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function tutupKomponen() {
+      backdrop.classList.remove('show');
+      backdrop.setAttribute('aria-hidden', 'true');
+      activeKomponenKey = null;
+
+      // Bersihkan parameter ?komponen=... dari URL saat pop-up ditutup
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('komponen')) {
+        url.searchParams.delete('komponen');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    }
+
+    // Event klik tombol komponen-link dan area luar pop-up
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.komponen-link');
+      if (btn) {
+        bukaKomponen(btn.dataset.komponen);
+        return;
+      }
+
+      // Hanya tutup jika klik di area backdrop (luar kotak pop-up)
+      if (ev.target === backdrop && backdrop.classList.contains('show')) {
+        tutupKomponen();
+      }
+    });
+
+    // Tutup pop-up pakai tombol Esc
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && backdrop.classList.contains('show')) {
+        tutupKomponen();
+      }
+    });
+
+    // Tombol copy link di dalam pop-up komponen
+    kpShare.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (!activeKomponenKey || !dataKomponen[activeKomponenKey]) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('komponen', activeKomponenKey);
+      url.hash = '';
+      salinLink(url.toString(), dataKomponen[activeKomponenKey].nama);
+    });
+
+    // Tombol copy link di kartu alat utama
     document.querySelectorAll('.alat-share').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const slug = btn.getAttribute('data-slug');
         const nama = btn.getAttribute('data-nama');
-        const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${slug}`;
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(url);
-          } else {
-            const temp = document.createElement('input');
-            temp.value = url;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            temp.remove();
-          }
-          showToast(`Link "${nama}" berhasil disalin`);
-        } catch (err) {
-          prompt(`Salin link untuk ${nama}:`, url);
-        }
+        const url = new URL(window.location.href);
+        url.searchParams.delete('komponen');
+        url.hash = slug;
+        salinLink(url.toString(), nama);
       });
+    });
+
+    // Otomatis buka pop-up jika link hasil scan QR memiliki ?komponen=...
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const komp = params.get('komponen');
+      if (komp && dataKomponen[komp]) {
+        bukaKomponen(komp);
+      }
     });
   </script>
 
